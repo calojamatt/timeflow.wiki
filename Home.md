@@ -30,6 +30,7 @@ presentation → domain ← data
 |---|---|---|
 | `v1.0.0` | Phase 1 — Work sessions and Today | Released |
 | `v1.1.0` | Phase 2 — Planning and Calendar | Released |
+| `v1.2.0` | Phase 3 — Reminders | Released |
 | `v1.2.0` | Phase 3 — Reminders | Pending |
 | `v1.3.0` | Phase 4 — Reports and export | Planned |
 | `v1.4.0` | Phase 5 — Backup and hardening | Planned |
@@ -73,13 +74,14 @@ Phase 3 project: [TimeFlow — Phase 3](https://github.com/users/calojamatt/proj
 - [#74](https://github.com/calojamatt/timeflow/issues/74) Planned shift reminder scheduler
 - [#77](https://github.com/calojamatt/timeflow/issues/77) Forgotten open-session detection
 
-### Remaining
+### Delivered
 
-- Wire scheduling into Calendar and app lifecycle
-- Wire forgotten-session checks into launch/resume
-- Handle notification response deep links to `/today` and `/calendar`
-- Add platform integration tests and permission validation
-- Create `v1.2.0-rc.1`, release PRs, and final `v1.2.0` tag
+- Planned shift scheduling
+- Forgotten-session detection
+- Notification lifecycle coordinator
+- `/today` and `/calendar` deep-link callback
+- Android build/desugaring and desktop test compatibility
+- `v1.2.0-rc.1` and `v1.2.0` release
 
 ## Phase 4 — Reports and export
 
