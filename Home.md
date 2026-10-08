@@ -76,13 +76,21 @@ presentation → domain ← data
 - Privacy summary and Android signing instructions are documented. Android release packaging refuses to use a debug key.
 - PRs #106–#108 delivered backup, deletion, localization, and release safeguards. Release PRs #109/#110 merged to `main`/`develop`; docs PRs #111/#112 synchronized release status. `v1.4.0-rc.1` and source release `v1.4.0` exist.
 
+### Post-release navigation refactor (develop)
+
+- Issue [#115](https://github.com/calojamatt/timeflow/issues/115) and PR [#116](https://github.com/calojamatt/timeflow/pull/116) added a persistent four-destination bottom bar to Time Clock, Calendar, Reports, and Backup.
+- The selected route is highlighted in the app's indigo theme. The Today screen is renamed **Time Clock** (compact tab label **Clock**).
+- Calendar now has a prominent selected-day button that opens a date picker; daily plans/sessions update for the chosen day.
+- This post-`v1.4.0` improvement is merged to `develop`; the `v1.4.0` source tag remains unchanged.
+- The approved interactive design is in `docs/proposals/navigation-concept.html` and its preview PNG.
+
 ## Current validation
 
-- **Flutter automated tests:** 103 pass.
+- **Flutter automated tests:** 104 pass.
 - **Static analysis:** `dart analyze` passes.
 - **Android debug APK:** build passes locally and in CI.
 - **Android release signing:** verified fail-closed without credentials; `flutter build apk --release` reports the required `android/key.properties` values rather than using the debug key.
-- **Pixel 10 Pro AVD:** all three on-device E2E files passed when run individually on `Pixel_10_Pro` (Android 17/API 37): app navigation through Backup & Restore and Reports, Today start/run/stop, and opening Calendar with planned-summary/actions visible. The device remained connected after each run. A previous aggregate multi-file invocation had a teardown disconnect; isolated reruns passed.
+- **Pixel 10 Pro AVD:** all three on-device E2E files passed individually on `Pixel_10_Pro` (Android 17/API 37): app navigation through Backup & Restore/Reports, Today start/run/stop, and Calendar navigation/date-picker open/cancel. The updated app is running on the AVD with Calendar selected. A previous aggregate invocation had teardown instability; isolated runs passed.
 - **iOS:** device/build validation requires macOS/Xcode, which was unavailable on the implementation host.
 
 ## Open distribution gates
