@@ -82,7 +82,7 @@ presentation → domain ← data
 - **Static analysis:** `dart analyze` passes.
 - **Android debug APK:** build passes locally and in CI.
 - **Android release signing:** verified fail-closed without credentials; `flutter build apk --release` reports the required `android/key.properties` values rather than using the debug key.
-- **Pixel 10 Pro AVD:** Backup & Restore and Reports screen smoke flow was reached. The emulator disconnected/crashed during teardown in the broader local integration run; CI checks passed, but a stable AVD rerun is still desirable.
+- **Pixel 10 Pro AVD:** all three on-device E2E files passed when run individually on `Pixel_10_Pro` (Android 17/API 37): app navigation through Backup & Restore and Reports, Today start/run/stop, and opening Calendar with planned-summary/actions visible. The device remained connected after each run. A previous aggregate multi-file invocation had a teardown disconnect; isolated reruns passed.
 - **iOS:** device/build validation requires macOS/Xcode, which was unavailable on the implementation host.
 
 ## Open distribution gates
