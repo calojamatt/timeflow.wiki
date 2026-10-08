@@ -83,6 +83,8 @@ presentation → domain ← data
 - Calendar now has a prominent selected-day button that opens a date picker; daily plans/sessions update for the chosen day.
 - This post-`v1.4.0` improvement is merged to `develop`; the `v1.4.0` source tag remains unchanged.
 - The approved interactive design is in `docs/proposals/navigation-concept.html` and its preview PNG.
+- Issue [#118](https://github.com/calojamatt/timeflow/issues/118) and PR [#119](https://github.com/calojamatt/timeflow/pull/119) added consistent cards to Time Clock (daily timer/total, session entries, empty state) and Calendar (day selector, existing totals, each planned block, empty state).
+- PR #119 is merged to `develop`. The combined develop-to-main PR [#120](https://github.com/calojamatt/timeflow/pull/120) has passing CI and is intentionally awaiting the maintainer's manual merge; no new release tag was created for this post-release UI refinement.
 
 ## Current validation
 
@@ -90,7 +92,7 @@ presentation → domain ← data
 - **Static analysis:** `dart analyze` passes.
 - **Android debug APK:** build passes locally and in CI.
 - **Android release signing:** verified fail-closed without credentials; `flutter build apk --release` reports the required `android/key.properties` values rather than using the debug key.
-- **Pixel 10 Pro AVD:** all three on-device E2E files passed individually on `Pixel_10_Pro` (Android 17/API 37): app navigation through Backup & Restore/Reports, Today start/run/stop, and Calendar navigation/date-picker open/cancel. The updated app is running on the AVD with Calendar selected. A previous aggregate invocation had teardown instability; isolated runs passed.
+- **Pixel 10 Pro AVD:** card UI was visually checked on `Pixel_10_Pro` (Android 17/API 37). Before the card refinement, app navigation, Today start/run/stop, and Calendar/date-picker E2E files passed individually. A rerun after card changes was attempted, but ADB disconnected during APK reinstall; the updated UI/widget suite and CI pass, while post-card device E2E should be repeated after the AVD is stable.
 - **iOS:** device/build validation requires macOS/Xcode, which was unavailable on the implementation host.
 
 ## Open distribution gates
