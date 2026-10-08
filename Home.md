@@ -1,144 +1,117 @@
-# TimeFlow Project Wiki
+# TimeFlow — Project, Implementation & Release Status
 
-**Latest production release:** `v1.1.0`  
-**Integration branch:** `develop`  
-**Current phase:** Phase 3 — Reminders & Notifications  
-**Phase 3 status:** foundational implementation merged; lifecycle wiring and release validation pending
+**Status date:** 2026-10-08
+**Latest source release:** [`v1.4.0`](https://github.com/calojamatt/timeflow/releases/tag/v1.4.0)
 
-## Product
+**RC:** `v1.4.0-rc.1`
 
-TimeFlow is a local-first Flutter application for Android and iOS that records actual working time, planned working hours, reminders, reports, exports, and optional synchronization.
+**Integration branch:** `develop`
+**Product status:** Phase 5 implementation and source release complete; signed store artifacts and iOS validation remain owner/platform gated. Phase 6 cloud sync is intentionally deferred.
 
-## Architecture
+## Product overview
+
+TimeFlow is a local-first Flutter application for Android and iOS. It tracks actual work sessions separately from planned work, supports reminders, reports, portable export, and local backup/restore. The UI is available in English and Spanish. The SQLite database on the device remains the source of truth; the app needs no account or network connection for its core workflows.
+
+## Architecture and data model
 
 ```text
 presentation → domain ← data
 ```
 
-- Flutter/Dart mobile application
-- Riverpod state management and dependency injection
-- Drift/SQLite local database
-- GoRouter navigation
-- UTC timestamps for actual sessions
-- Local-day/minute-of-day values for planned schedules
-- Local database remains the source of truth
-- Cloud sync is optional and deferred
+- **Presentation:** Flutter screens, GoRouter navigation, Riverpod state/controllers.
+- **Domain:** work sessions, planning, reminders, reports, backup validation, and repository contracts.
+- **Data:** Drift/SQLite repositories and platform boundaries for notifications, files, and sharing.
+- Actual sessions store UTC instants and a device-local start-day bucket. Planned blocks use local day/minute values.
+- The timer is calculated from persisted timestamps; it does not depend on a continuously running background counter.
+- Database schema is version 3. The portable backup envelope has its own version and accepts database schemas 1–3.
 
-## Releases
+## Phase and release history
 
-| Release | Phase | Status |
-|---|---|---|
-| `v1.0.0` | Phase 1 — Work sessions and Today | Released |
-| `v1.1.0` | Phase 2 — Planning and Calendar | Released |
-| `v1.2.0` | Phase 3 — Reminders | Pending |
-| `v1.3.0` | Phase 4 — Reports and export | Planned |
-| `v1.4.0` | Phase 5 — Backup and hardening | Planned |
-| `v2.0.0` | Phase 6 — Optional cloud sync | Planned |
+| Phase | Release | Status | Main delivery |
+|---|---|---|---|
+| 0 — Product blueprint | — | Complete | Product scope, architecture, ADRs, roadmap, and definition of done |
+| 1 — Work Session Engine + Today | [`v1.0.0`](https://github.com/calojamatt/timeflow/releases/tag/v1.0.0) | Released | Start/stop, local persistence, crash-safe elapsed timer, Today history/totals |
+| 2 — Planning & Calendar | [`v1.1.0`](https://github.com/calojamatt/timeflow/releases/tag/v1.1.0) | Released | Planned blocks, weekly templates, calendar, planned-versus-actual daily totals |
+| 3 — Reminders | [`v1.2.0`](https://github.com/calojamatt/timeflow/releases/tag/v1.2.0) | Released | Local notification adapter, reminder preferences, shift/forgotten-session scheduling, deep links |
+| 4 — Reports & Export | [`v1.3.0`](https://github.com/calojamatt/timeflow/releases/tag/v1.3.0) | Released | Daily/weekly/monthly reports, history correction, CSV export/share |
+| 5 — Backup & Release Hardening | [`v1.4.0`](https://github.com/calojamatt/timeflow/releases/tag/v1.4.0) | Source released; distribution gates remain | Versioned backup/restore, privacy deletion, English/Spanish UI, signing safeguards |
+| 6 — Optional Cloud Sync | planned `v2.0.0` | Deferred | Requires approved sync requirements, security model, and backend decisions |
 
-## Completed Phase 1
+### Phase 1 — Work Session Engine + Today
 
-- Start/stop work sessions
-- Drift/SQLite persistence
-- UTC timestamps and local-day bucketing
-- Crash-safe timer derived from persisted timestamps
-- Today history and daily total
-- Restart/background/phone-lock recovery
-- Single active session enforced at UI and database level
-- Unit, repository, widget, and device integration tests
+- Work sessions are durable records with UTC start/end instants, optional notes, and a local-day bucket.
+- Drift/SQLite persistence, a database invariant allowing at most one open session, and recovery after app restart/backgrounding.
+- Today view displays running elapsed time, past sessions, and daily total.
+- Tests cover domain behavior, persistence, recovery, screen flows, and start/stop interactions.
 
-## Completed Phase 2
+### Phase 2 — Planning & Calendar
 
-- `PlannedBlock` and `WeeklyTemplate` domain models
-- Database schema version 2 and migration
-- Planning repository and CRUD operations
-- Weekly template materialization
-- `/today` and `/calendar` routes
-- Calendar screen with planned-block add/edit/delete
-- Planned-versus-actual daily summaries
-- Android emulator validation for work and planning flows
+- `PlannedBlock` and `WeeklyTemplate` are independent from actual sessions.
+- Calendar CRUD and weekly template application create date-specific plans.
+- Daily planned, actual, and variance values are available without network access.
+- Schema migration, repository, domain, widget, and integration coverage were added.
 
-Phase 2 project: [TimeFlow — Phase 2](https://github.com/users/calojamatt/projects/4)
+### Phase 3 — Reminders
 
-Issues: [#54](https://github.com/calojamatt/timeflow/issues/54)–[#60](https://github.com/calojamatt/timeflow/issues/60)
+- Persisted reminder settings and local notifications on Android/iOS.
+- Planned shift reminders and forgotten-open-session detection.
+- Notification payloads navigate to Today or Calendar; desktop/test platforms use a safe fake service.
+- Automated tests and Android build/device validation passed. iOS device validation remains blocked by the lack of macOS/Xcode.
 
-## Phase 3 implementation
+### Phase 4 — Reports & Export
 
-Phase 3 project: [TimeFlow — Phase 3](https://github.com/users/calojamatt/projects/5)
+- SQLite period aggregation for actual sessions and planned blocks, including an open session through the injected current time.
+- Day/week/month selection, date-range navigation, actual/planned/variance values, and per-day session detail.
+- Closed historical sessions can be edited or deleted. Invalid durations and overlaps are rejected transactionally; open sessions cannot be modified through history.
+- CSV uses UTF-8, RFC 4180-compatible quoting, CRLF endings, local date/time presentation, duration seconds, and notes. The native share sheet hands the export to a destination selected by the user.
+- PRs #93–#97 delivered the phase slices. Release PRs #98/#99 were regular merge commits; `v1.3.0-rc.1` and `v1.3.0` were tagged.
 
-### Merged
+### Phase 5 — Backup & Release Hardening
 
-- [#71](https://github.com/calojamatt/timeflow/issues/71) Reminder service boundary
-- [#72](https://github.com/calojamatt/timeflow/issues/72) Persisted reminder preferences
-- [#73](https://github.com/calojamatt/timeflow/issues/73) Android/iOS local notification adapter
-- [#74](https://github.com/calojamatt/timeflow/issues/74) Planned shift reminder scheduler
-- [#77](https://github.com/calojamatt/timeflow/issues/77) Forgotten open-session detection
+- Portable `timeflow-backup` JSON format version 1 includes export time, source database schema, sessions, planned blocks, weekly templates, and reminder preferences.
+- Imports support source schema versions 1–3; older versions receive compatible empty/default tables. Corrupt, unsupported, overlapping, or multiple-open-session data is rejected before changes.
+- Restore validates first and replaces all four data sets in one SQLite transaction, preserving prior data on a write failure.
+- Native file picker/share flow, confirmation before destructive restore, and atomic clear-all-local-data action. Clear also cancels scheduled local notifications.
+- English and Spanish localization, accessible navigation labels, 1.5× text-scaling coverage, and an idle timer/ticker smoke test.
+- Privacy summary and Android signing instructions are documented. Android release packaging refuses to use a debug key.
+- PRs #106–#108 delivered backup, deletion, localization, and release safeguards. Release PRs #109/#110 merged to `main`/`develop`; docs PRs #111/#112 synchronized release status. `v1.4.0-rc.1` and source release `v1.4.0` exist.
 
-### Remaining
+## Current validation
 
-- Wire scheduling into Calendar and app lifecycle
-- Wire forgotten-session checks into launch/resume
-- Handle notification response deep links to `/today` and `/calendar`
-- Add platform integration tests and permission validation
-- Create `v1.2.0-rc.1`, release PRs, and final `v1.2.0` tag
+- **Flutter automated tests:** 103 pass.
+- **Static analysis:** `dart analyze` passes.
+- **Android debug APK:** build passes locally and in CI.
+- **Android release signing:** verified fail-closed without credentials; `flutter build apk --release` reports the required `android/key.properties` values rather than using the debug key.
+- **Pixel 10 Pro AVD:** Backup & Restore and Reports screen smoke flow was reached. The emulator disconnected/crashed during teardown in the broader local integration run; CI checks passed, but a stable AVD rerun is still desirable.
+- **iOS:** device/build validation requires macOS/Xcode, which was unavailable on the implementation host.
 
-## Phase 4 — Reports and export
+## Open distribution gates
 
-1. SQL daily/weekly/monthly aggregation queries
-2. Report domain models and variance rules
-3. Reports screen and date-range navigation
-4. Historical edit/delete with overlap validation
-5. CSV export and sharing
-6. Android/iOS report validation
+GitHub issue [#104 — Validate and release v1.4.0](https://github.com/calojamatt/timeflow/issues/104) remains open for external distribution validation:
 
-Exit gate: reports reconcile with stored data, edits preserve invariants, and CSV export is portable.
+1. The release owner must securely supply Android upload/release signing material in ignored `app/android/key.properties` and verify a signed AAB/APK. No private key was generated or committed, and the GitHub release has no signed production binary.
+2. iOS signing/build/device validation needs a macOS/Xcode host and Apple signing credentials.
+3. Repeat screen-reader and text-scale checks on stable physical/emulated devices.
 
-## Phase 5 — Backup and release hardening
+These are deliberately visible blockers, not claims of successful store publication. See [`docs/android-release-signing.md`](https://github.com/calojamatt/timeflow/blob/develop/docs/android-release-signing.md), [`docs/privacy-policy.md`](https://github.com/calojamatt/timeflow/blob/develop/docs/privacy-policy.md), and [`docs/phase-5-implementation.md`](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-5-implementation.md).
 
-1. Versioned backup format
-2. Local backup creation
-3. Restore validation and rollback safety
-4. Cross-version migration tests
-5. Data deletion and privacy controls
-6. Accessibility, localization, performance, and battery review
-7. Store signing and release preparation
+## Phase 6 decision
 
-Exit gate: users can safely recover data and the app is ready for public distribution.
+Cloud sync remains optional and deferred. The Phase 6 plan requires approved business requirements and ADRs covering authentication/device identity, backend, conflict resolution, offline queues, encryption, and retention/deletion. Until those decisions are approved, TimeFlow remains offline-first and does not transmit user data except when the user explicitly chooses a destination in the system share sheet.
 
-## Phase 6 — Optional cloud synchronization
+## GitHub project boards
 
-Cloud synchronization starts only after local backup is stable and the following are approved:
+- [Phase 1](https://github.com/users/calojamatt/projects/3)
+- [Phase 2](https://github.com/users/calojamatt/projects/4)
+- [Phase 3](https://github.com/users/calojamatt/projects/5)
+- [Phase 4](https://github.com/users/calojamatt/projects/6)
+- [Phase 5](https://github.com/users/calojamatt/projects/7)
 
-- Backend and hosting model
-- Authentication and device identity
-- Sync protocol and conflict resolution
-- Offline queue and retry policy
-- Encryption and key management
-- Delete propagation and retention
+## Project documentation
 
-The app must remain fully useful offline and sync must be disableable without data loss.
-
-## Delivery gate
-
-Every phase follows:
-
-```text
-issues → tests → PRs → CI → Android validation → iOS validation →
-release branch → RC tag → release PRs → production tag → handoff
-```
-
-A phase is complete only when its acceptance criteria, unit/integration/widget/screen tests, CI, device validation, documentation, release candidate, and production tag are complete.
-
-## Documentation
-
-- [Whole-project implementation plan](https://github.com/calojamatt/timeflow/blob/develop/docs/implementation-plan.md)
-- [Implementation roadmap](https://github.com/calojamatt/timeflow/blob/develop/docs/implementation-roadmap.md)
-- [Phase 2 implementation](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-2-implementation.md)
-- [Phase 3 implementation](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-3-implementation.md)
-- [Phase 4 implementation](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-4-implementation.md)
-- [Phase 5 implementation](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-5-implementation.md)
-- [Phase 6 implementation](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-6-implementation.md)
+- [Implementation plan](https://github.com/calojamatt/timeflow/blob/develop/docs/implementation-plan.md)
+- [Whole-project roadmap](https://github.com/calojamatt/timeflow/blob/develop/docs/implementation-roadmap.md)
+- [Phase 4 — Reports & Export](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-4-implementation.md)
+- [Phase 5 — Backup & Release Hardening](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-5-implementation.md)
+- [Phase 6 — Optional Cloud Sync](https://github.com/calojamatt/timeflow/blob/develop/docs/phase-6-implementation.md)
 - [Architecture overview](https://github.com/calojamatt/timeflow/blob/develop/docs/architecture/overview.md)
-
-## Validation environment
-
-Development machine: Fedora Linux 44, Lenovo Legion 5, Ryzen 7 5800H, 32 GiB RAM. Android validation uses the Pixel 10 Pro AVD. iOS validation requires macOS/Xcode.
